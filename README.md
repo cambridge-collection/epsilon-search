@@ -26,6 +26,43 @@ To run the API locally, use the following command:
 docker compose --env-file .env up --build --force-recreate
 ```
 
+## Using the Makefile
+
+Run `make` to list the available targets.
+
+### Local development
+
+Start and stop a local `epsilon-solr` checkout and this API together:
+
+```bash
+make dev-up
+make dev-down
+```
+
+Optional overrides:
+
+- `SOLR_DIR` — path to the epsilon-solr checkout (default `../epsilon-solr`)
+- `API_ENV` — env file for the API (default `.env`)
+- `ARCH` — image architecture, e.g. `arm64` or `amd64` (default `DOCKER_DEFAULT_PLATFORM`)
+
+```bash
+make dev-up ARCH=arm64 API_ENV=other.env
+```
+
+### Building and pushing to ECR
+
+Check out the branch for the deployment you're building (`epsilon-editorial` for editorial, `epsilon-production` for production), then run:
+
+```bash
+make push
+```
+
+The image is tagged with the branch name, `git_<sha>` and `by_<user>`.
+
+If `aws` needs a wrapper command for credentials, set `AWS=<command>` in `.env.make` (gitignored). Shell aliases and functions aren't visible to make.
+
+Other targets: `make login` (ECR login only) and `make build` (build without pushing). Add `FRESH=0` to reuse cached layers.
+
 ## Accessing the API
 
 The API will be available on the port defined in `API_PORT`. For example:
