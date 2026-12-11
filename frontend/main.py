@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import json
+import os
 from typing import Optional, Annotated
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -7,16 +8,25 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from frontend.lib.utils import *
 
-origins = [
-    "http://localhost:5173",
-    "https://epsilon-editorial.epsilon.ac.uk",
-    "https://editorial.epsilon.ac.uk",
-]
+ORIGINS = {
+    "editorial": [
+        "https://epsilon-editorial.epsilon.ac.uk",
+        "https://editorial.epsilon.ac.uk",
+    ],
+    "production": [
+        "https://production.epsilon.ac.uk",
+        "https://epsilon.ac.uk",
+    ],
+}
+
+EPSILON_ENV = os.getenv("EPSILON_ENV")
+if EPSILON_ENV not in ORIGINS:
+    raise EnvironmentError(f"ERROR: EPSILON_ENV must be one of: {', '.join(ORIGINS)}")
 
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=ORIGINS[EPSILON_ENV],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
