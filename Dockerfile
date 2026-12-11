@@ -10,4 +10,7 @@ RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
 
 COPY frontend /code/frontend
 
+ARG EPSILON_ENV
+ENV EPSILON_ENV=${EPSILON_ENV}
+
 CMD gunicorn -b 0.0.0.0:${API_PORT} -w ${NUM_WORKERS} -k uvicorn.workers.UvicornWorker frontend.main:app --timeout 60 --access-logfile - --error-logfile -

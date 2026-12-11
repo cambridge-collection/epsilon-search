@@ -1,8 +1,9 @@
 # epsilon-search — image build & push to ECR
 #
-#   make push
+#   make push EPSILON_ENV=editorial|production
 #
-# Every image is tagged <branch>, git_<sha> and by_<user>. Any of these can be overridden:
+# Every image is tagged <env>, <short>_br_<branch>, <short>_git_<sha> and <short>_by_<user>,
+# where <short> is ed or prod. Branch, sha and user can be overridden:
 #   make push BRANCH=main SHA=abc1234 WHO=someone REGION=eu-west-2 REGISTRY=... IMAGE=...
 #
 # Builds use --pull --no-cache by default; FRESH=0 reuses cached layers and local base images.
@@ -27,6 +28,16 @@ REGION ?= eu-west-1
 IMAGE  ?= epsilon/solr-api
 FRESH  ?= 1
 AWS    ?= aws
+
+SHORT_editorial  := ed
+SHORT_production := prod
+SHORT := $(SHORT_$(EPSILON_ENV))
+ifneq ($(filter build push,$(MAKECMDGOALS)),)
+ifeq ($(SHORT),)
+$(error Set EPSILON_ENV to editorial or production)
+endif
+endif
+
 ifneq ($(filter login build push,$(MAKECMDGOALS)),)
 ifndef REGISTRY
 ifndef AWS_ACCOUNT_ID
@@ -49,7 +60,7 @@ SOLR_COMPOSE := $(DEV_PLATFORM) docker compose -f $(SOLR_DIR)/docker-compose.yml
 BRANCH := $(shell git branch --show-current 2>/dev/null | tr '/' '-')
 SHA    := $(shell git rev-parse --short HEAD)
 WHO    := $(shell whoami)
-TAGS   := $(BRANCH) git_$(SHA) by_$(WHO)
+TAGS   := $(EPSILON_ENV) $(SHORT)_br_$(BRANCH) $(SHORT)_git_$(SHA) $(SHORT)_by_$(WHO)
 
 .PHONY: help
 help: ## Show this help
@@ -61,8 +72,8 @@ login: ## Docker login to ECR
 	$(AWS) ecr get-login-password --region $(REGION) | docker login --username AWS --password-stdin $(REGISTRY)
 
 .PHONY: build
-build: ## Build with branch, git sha and user tags
-	docker build $(if $(filter 1,$(FRESH)),--pull --no-cache) --platform linux/amd64 $(foreach t,$(TAGS),-t $(REGISTRY)/$(IMAGE):$(t)) .
+build: ## Build for EPSILON_ENV with env, branch, git sha and user tags
+	docker build $(if $(filter 1,$(FRESH)),--pull --no-cache) --platform linux/amd64 --build-arg EPSILON_ENV=$(EPSILON_ENV) $(foreach t,$(TAGS),-t $(REGISTRY)/$(IMAGE):$(t)) .
 
 .PHONY: push
 push: login build ## Log in, build and push all tags

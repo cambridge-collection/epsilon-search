@@ -1,6 +1,6 @@
 # Epsilon Search API
 
-Use the `epsilon-editorial`, `epsilon-staging` and `epsilon-production` branchs for the editorial, staging and production deployments.
+Editorial and production images are both built from `epsilon-editorial` (see [Building and pushing to ECR](#building-and-pushing-to-ecr)). Use the `epsilon-staging` branch for staging.
 
 ## Prerequisites
 
@@ -51,13 +51,14 @@ make dev-up ARCH=arm64 API_ENV=other.env
 
 ### Building and pushing to ECR
 
-Check out the branch for the deployment you're building (`epsilon-editorial` for editorial, `epsilon-production` for production), then run:
+Set `EPSILON_ENV` to the deployment you're building, which selects the CORS origins baked into the image:
 
 ```bash
-make push
+make push EPSILON_ENV=editorial
+make push EPSILON_ENV=production
 ```
 
-The image is tagged with the branch name, `git_<sha>` and `by_<user>`.
+The image is tagged `<env>`, `<short>_br_<branch>`, `<short>_git_<sha>` and `<short>_by_<user>`, where `<short>` is `ed` or `prod`.
 
 If `aws` needs a wrapper command for credentials, set `AWS=<command>` in `.env.make` (gitignored). Shell aliases and functions aren't visible to make.
 

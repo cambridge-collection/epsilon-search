@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        EPSILON_ENV: ${EPSILON_ENV:-editorial}
     container_name: epsilon-solr-api
     environment:
       SOLR_HOST: ${SOLR_HOST:-host.docker.internal}
